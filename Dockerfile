@@ -1,7 +1,7 @@
 #############
 ### BUILD ###
 #############
-FROM golang:1.23 AS build
+FROM golang:1.27 AS build
 
 # Everything will be executed in this working directory in the container
 WORKDIR /app
@@ -15,7 +15,7 @@ RUN go build -v -o bin/workshop
 ###########
 ### RUN ###
 ###########
-FROM golang:1.23 AS run
+FROM golang:1.27 AS run
 
 # Everything will be executed in this working directory in the container
 WORKDIR /app

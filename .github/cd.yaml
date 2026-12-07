@@ -10,13 +10,19 @@ jobs:
   deploy:
     if: # ADD YOUR CONDITION HERE
     environment: development
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+
+      # oc is not preinstalled on the newer GitHub runner images
+      - name: Install OpenShift CLI
+        uses: redhat-actions/openshift-tools-installer@v3
+        with:
+          oc: latest
 
       - name: Login OpenShift
-        uses: redhat-actions/oc-login@v1
+        uses: redhat-actions/oc-login@v2
         with:
           openshift_server_url: <<TODO>>
           openshift_token: <<TODO>>

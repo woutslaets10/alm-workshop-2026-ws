@@ -14,7 +14,7 @@ type Workshop struct {
 
 var workshop = Workshop{
 	Name:         "ALM Workshop",
-	Date:         "1/12/2025",
+	Date:         "17/12/2026",
 	Presentator:  "AE Consultants",
 	Participants: []string{"John Doe", "Mary Little Lamb", "Chuck Norris"},
 }

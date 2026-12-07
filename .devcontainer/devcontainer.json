@@ -1,10 +1,9 @@
-// For format details, see https://aka.ms/devcontainer.json. For config options, see the
-// README at: https://github.com/devcontainers/templates/tree/main/src/alpine
+// For format details, see https://aka.ms/devcontainer.json.
 // This file is used as configuration file for the devcontainer specification and indicates what actions should be taken for the development environment
 {
   "name": "ALM Workshop",
-  // Use Debian based base image to support Golang feature
-  "image": "quay.io/mortierdaan/alm-workshop-base/devcontainer:1.5.0",
+  // Official Go dev container image, maintained by Microsoft: https://github.com/devcontainers/images/tree/main/src/go
+  "image": "mcr.microsoft.com/devcontainers/go:1.27-bookworm",
   "customizations": {
     "vscode": {
       // Open in VSCode by pressing together "CTRL + SHIFT + P" & Type "Open Remote Preferences (JSON)"
@@ -24,14 +23,14 @@
       "extensions": [
         "redhat.vscode-yaml",
         "eamodio.gitlens",
-        "766b.go-outliner",
-        "golang.go",
-        "premparihar.gotestexplorer"
+        "golang.go"
       ]
     }
   },
   // Features are automatically installed when container is created https://containers.dev/features
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  }
+  },
+  // Installs the OpenShift CLI (oc) once the container is created
+  "postCreateCommand": "bash .devcontainer/install-oc.sh"
 }

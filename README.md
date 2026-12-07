@@ -1,8 +1,8 @@
-# ALM Workshop 2025
+# ALM Workshop 2026
 
 ## Introduction
 
-Hi everyone! Welcome to the **ALM Workshop 2025**!
+Hi everyone! Welcome to the **ALM Workshop 2026**!
 
 This workshop is designed to give you hands-on experience with:
 * Learning new and unfamiliar technologies.
@@ -12,13 +12,23 @@ This workshop is designed to give you hands-on experience with:
 To make things more interesting, we’ll be using technologies that you may not have worked with before:
 * **Golang** – A modern programming language known for its efficiency and simplicity.
 * **Quay** – A container registry for storing and managing container images.
-* **GitHub DevSpaces / DevContainers** – A development environment that works in the cloud.
+* **GitHub Codespaces / Dev Containers** – A development environment that works in the cloud.
 * **GitHub Actions** – A CI/CD pipeline tool for automating software workflows.
 * **RedHat OpenShift** – A Kubernetes-based container platform for deploying applications.
 
 ## Workshop Structure
 
 The workshop is divided into several tasks, each serving as a checkpoint. If you get stuck or run out of time, you can always check out the corresponding solution branch to catch up.
+
+---
+
+## Before the workshop
+
+Create these accounts at home, so we don't lose time on sign-ups and verification during the workshop:
+1. A [**GitHub**](https://github.com/signup) account.
+2. A [**Quay.io**](https://quay.io/) account. You sign in with a Red Hat account, which you can create on the same page.
+3. Activate the [**Red Hat Developer Sandbox**](https://sandbox.redhat.com/) with that same Red Hat account. This needs a phone number for verification.
+    * The Sandbox is a free 30-day trial, so don't activate it more than a few weeks before the workshop.
 
 ---
 
@@ -35,6 +45,7 @@ Before starting, follow these steps:
 3. Review the repository structure:
     * **.devcontainer/devcontainer.json** – Configures our development environment.
     * **.github/workflows/** - Contains our yaml files for our CI/CD pipelines.
+    * **.github/cd.yaml** - A template for the deployment pipeline, which you will use in Task 4.
     * **infra/openshift.yaml** – Contains our Kubernetes resources.
     * **workshop-service/** – Contains the source code.
     * **Dockerfile** – A multi-stage build file for our Go application.
@@ -82,7 +93,7 @@ We'll set up a **GitHub Actions pipeline** to automate the build process.
 4. Use a [**Robot Account**](https://docs.quay.io/glossary/robot-accounts.html) to authenticate with Quay.io.
    * **HINTS**: 
      * The image name should be as such `quay.io/<your-username>/alm-workshop` to properly push
-     * You might need to register the repository in quay first before you can push.
+     * Create the repository in Quay first and make it **Public**. The free Quay plan has no private repositories, and OpenShift can't pull a private image without extra setup.
      * How will you manage your quay Robot User password in the pipeline?
      * Does the robot account have enough permissions on the repository in quay?
 5. Validate the deployment by pulling the container image and running it locally:
@@ -103,7 +114,7 @@ This means that when you create a GitHub release with a certain SemVer, the pipe
 
 #### **Steps**
 1. Modify the CI pipeline to trigger on **GitHub Releases**.
-   * **HINT**: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#release
+   * **HINT**: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release
 2. Create a **GitHub release** for version `1.0.0`.
 
 ---
@@ -116,7 +127,7 @@ Right now, our application is only running locally. We need a **publicly accessi
 We'll deploy our container to **RedHat OpenShift Sandbox**.
 
 #### **Steps**
-1. Log in to [OpenShift Sandbox](https://console.redhat.com/openshift/sandbox).
+1. Log in to the [Red Hat Developer Sandbox](https://sandbox.redhat.com/).
 2. You should be able to launch OpenShift
    
    ![OpenShift Launch](docs/redhat-dev-sandbox.png)
@@ -182,7 +193,8 @@ We'll update the application to:
 #### **Steps**
 1. Modify the application code (`workshop.go`).
 2. Validate that it works locally.
-3. Release this update as **version 1.1.0**.
+3. Set the environment variable in `openshift.yaml` too, so the deployed application also gets a default SweaterScore.
+4. Release this update as **version 1.1.0**.
 
 ---
 
@@ -228,7 +240,25 @@ Try improving your setup with:
   * [Helm charts](https://helm.sh/) are the most popular way of managing Kubernetes resources, because you can use advanced templating features.
   * Helm charts will replace our current kubectl apply and deploy method.
 * Configuring Horizontal Pod Autoscaling
-  * Add a Horizontal Pod Autoscaler that based on amount of load (requests) to the service will automatically spin up extra pods.
+  * Add a Horizontal Pod Autoscaler that automatically spins up extra pods when the CPU usage goes up.
+  * The autoscaler needs CPU `resources.requests` on your container to calculate the usage.
   * Simulate a load with Postman or just a bash while loop with curl.
+* Health probes
+  * The application already has a `/health` endpoint. Add a liveness and readiness probe to the Deployment that use it.
+* Protecting `main`
+  * Add a ruleset so changes to `main` can only go through a pull request with a successful CI build.
+* Promoting one image instead of rebuilding per environment
+  * Instead of a branch per environment, deploy the same image to DEV and then to TST.
+  * Use [GitHub Environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) with a required reviewer to approve the deployment to TST.
+* Securing your supply chain
+  * Pin the actions in your workflows to a full commit SHA instead of a tag.
+  * Let [Dependabot](https://docs.github.com/en/code-security/dependabot) keep your actions, Go modules and Docker base image up to date.
+  * Turn on [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), so a release tag like `1.0.0` can never be moved.
+* A long-lived token for your pipeline
+  * Create a service account in your namespace and use its token in the CD pipeline, instead of your personal token that expires after 24 hours.
+* Kustomize
+  * Use [Kustomize](https://kubectl.docs.kubernetes.io/references/kustomize/) overlays for `dev` and `tst`, instead of copying the whole `openshift.yaml` and renaming every resource.
+* Coding with an AI assistant
+  * Let GitHub Copilot (in agent mode) write a Go test or the SweaterScore change, and review its work before you merge it.
 
 Happy coding! 🚀
