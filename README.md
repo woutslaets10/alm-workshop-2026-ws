@@ -132,12 +132,12 @@ We'll deploy our container to **RedHat OpenShift Sandbox**.
    
    ![OpenShift Launch](docs/redhat-dev-sandbox.png)
    
-3. Click on the *+* button on the top right corner.
+3. Click the **+** button in the top right corner and choose **Container images**.
 4. Deploy your Quay.io container image by using the image registry URL.
    * Runtime icon = Golang
    * Deploy resource type = deployment
    * Rest should be OK by default
-5. Verify deployment via **Topology View** and try to access the remote endpoint.
+5. Verify the deployment in **Workloads > Topology** and try to access the remote endpoint.
    * Click the little arrow icon above your application to open the route.
    
    ![OpenShift Route](docs/openshift-topology-open-route.png)
@@ -152,14 +152,14 @@ Manually deploying an application for every change is time-consuming and error-p
 We'll use **Infrastructure as Code (IaC)** to automate OpenShift deployments.
 
 #### **Steps**
-1. Delete the manual deployment from **Topology View**.
+1. Delete the manual deployment from **Workloads > Topology**.
 
     ![Delete application](docs/openshift-delete-app.png)
 
 2. Create a new branch `dev` from `main`.
 3. Read the openshift.yaml to understand the Kubernetes resources and what they do.
 4. Modify `openshift.yaml` to use your Quay.io image.
-5. Login to the cluster from a CLI by copying the **Login Command**
+5. Login to the cluster from a CLI: click your username in the top right corner and choose **Copy login command**.
    
     ![OpenShift Login command](docs/openshift-login-command.png)
 
@@ -172,6 +172,7 @@ We'll use **Infrastructure as Code (IaC)** to automate OpenShift deployments.
 7. Automate this deployment process by modifying the `cd.yaml` pipeline.
    * Move the file from `.github/` to `.github/workflows/` so the pipeline will automatically be picked up by GitHub Actions.
    * Provide the correct secrets to login to the OpenShift cluster from your repository.
+     * The server URL is in the login command. Your namespace is shown as **Project** in the console, for example `<your-username>-dev`.
    * Make sure that this pipeline only runs from the dev branch.
    * The token that we used before is only valid for 24 hours, so we usually don't use this for automation but it's OK for this task.
 8. Make a change in the openshift.yaml (update the replicas) and let the pipeline apply the changes.
