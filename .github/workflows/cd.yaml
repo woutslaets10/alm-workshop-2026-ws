@@ -34,3 +34,4 @@ jobs:
       - name: Apply Openshift YAML
         run: |
           oc apply -f infra/openshift.yaml -n ${{ env.OPENSHIFT_NAMESPACE }}
+          oc rollout status deployment/dev-alm-workshop-2026-app -n ${{ env.OPENSHIFT_NAMESPACE }}
