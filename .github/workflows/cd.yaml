@@ -24,6 +24,14 @@ jobs:
         with:
           oc: latest
 
+      - name: Debug token fingerprint
+        env:
+          T: ${{ secrets.OPENSHIFT_TOKEN }}
+        run: |
+          echo "length: ${#T}"
+          echo "prefix: ${T:0:6}"
+          echo "hash: $(printf %s "$T" | sha256sum | cut -c1-12)"
+
       - name: Login OpenShift
         uses: redhat-actions/oc-login@v2
         with:
