@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"strconv"
 )
 
 type Workshop struct {
@@ -10,13 +12,25 @@ type Workshop struct {
 	Date         string   `json:"date"`
 	Presentator  string   `json:"presentator"`
 	Participants []string `json:"participants"`
+	SweaterScore int      `json:"sweaterScore"`
 }
 
 var workshop = Workshop{
 	Name:         "ALM Workshop",
 	Date:         "17/12/2026",
 	Presentator:  "AE Consultants",
-	Participants: []string{"John Doe", "Mary Little Lamb", "Chuck Norris"},
+	Participants: []string{"John Doe", "Mary Little Lamb", "Chuck Norris", "Wout Slaets"},
+	SweaterScore: 5,
+}
+
+func init() {
+	workshop.SweaterScore = 5
+
+	if v := os.Getenv("DEFAULT_SWEATERSCORE"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 1 && n <= 10 {
+			workshop.SweaterScore = n
+		}
+	}
 }
 
 func getWorkshopHandler(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +49,12 @@ func postWorkshopHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		w.Write([]byte("Invalid JSON data"))
+		return
+	}
+
+	if newWorkshop.SweaterScore < 1 || newWorkshop.SweaterScore > 10 {
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte("sweaterScore must be between 1 and 10"))
 		return
 	}
 
