@@ -1,7 +1,9 @@
 name: Golang Docker Build
 
 on:
-  push
+  push:
+  release:
+    types: [published]
   # LET THE PIPELINE TRIGGER ON A PUSH TO ALL BRANCHES
 
 env:
@@ -35,3 +37,4 @@ jobs:
           file: Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+            type=semver,pattern={{version}}
