@@ -2,6 +2,7 @@ name: Golang Docker Build
 
 on:
   push:
+  pull_request:
   release:
     types: [published]
   # LET THE PIPELINE TRIGGER ON A PUSH TO ALL BRANCHES
