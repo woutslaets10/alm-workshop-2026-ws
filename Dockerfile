@@ -9,6 +9,9 @@ WORKDIR /app
 # Copy all the Go source code
 COPY workshop-service/. .
 
+# A failing test stops the image build
+RUN go test -v ./...
+
 # Build the Go application and output the binary to path
 RUN go build -v -o bin/workshop
 
