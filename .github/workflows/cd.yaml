@@ -3,7 +3,7 @@ name: Release Application
 on:
   push:
     branches:
-      - dev
+      - main
 
 env:
   OPENSHIFT_SERVER: https://api.rm2.thpm.p1.openshiftapps.com:6443
@@ -11,7 +11,7 @@ env:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/main'
     environment: development
     runs-on: ubuntu-latest
     steps:
@@ -24,14 +24,6 @@ jobs:
         with:
           oc: latest
 
-      - name: Debug token fingerprint
-        env:
-          T: ${{ secrets.OPENSHIFT_TOKEN }}
-        run: |
-          echo "length: ${#T}"
-          echo "prefix: ${T:0:6}"
-          echo "hash: $(printf %s "$T" | sha256sum | cut -c1-12)"
-
       - name: Login OpenShift
         uses: redhat-actions/oc-login@v2
         with:
@@ -42,4 +34,6 @@ jobs:
       - name: Apply Openshift YAML
         run: |
           oc apply -f infra/openshift.yaml -n ${{ env.OPENSHIFT_NAMESPACE }}
+          oc apply -f infra/openshift-tst.yaml -n ${{ env.OPENSHIFT_NAMESPACE }}
           oc rollout status deployment/dev-alm-workshop-2026-app -n ${{ env.OPENSHIFT_NAMESPACE }}
+          oc rollout status deployment/tst-alm-workshop-2026-app -n ${{ env.OPENSHIFT_NAMESPACE }}
