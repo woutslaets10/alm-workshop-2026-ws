@@ -52,7 +52,7 @@ func postWorkshopHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if newWorkshop.SweaterScore < 1 || newWorkshop.SweaterScore > 11 {
+	if newWorkshop.SweaterScore < 1 || newWorkshop.SweaterScore > 10 {
 		w.WriteHeader(http.StatusBadRequest)
 		w.Write([]byte("sweaterScore must be between 1 and 10"))
 		return
