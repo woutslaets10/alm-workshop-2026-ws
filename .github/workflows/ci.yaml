@@ -3,6 +3,8 @@ name: Golang Docker Build
 on:
   push:
   pull_request:
+    branches:
+      - main
   release:
     types: [published]
   # LET THE PIPELINE TRIGGER ON A PUSH TO ALL BRANCHES
@@ -39,5 +41,6 @@ jobs:
         with:
           context: .
           file: Dockerfile
-          push: true
+          # A pull request only has to build, it doesn't publish an image
+          push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
